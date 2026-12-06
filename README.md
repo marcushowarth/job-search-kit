@@ -27,7 +27,7 @@ CV bullets get vague when they are written from memory. The bank holds each achi
 | **Honest framing** | The exact wording a CV is allowed to use |
 | **Still unknown** | What you don't know yet: not a claim until someone finds out |
 
-A tailored CV picks two or three stories per recent role and uses the honest-framing line as written. That keeps claims inside what the evidence supports. When the agent finds a gap, it asks you one question at a time, and checks your own records before asking you to remember.
+A tailored CV picks two or three stories per recent role and uses the honest-framing line as written. That keeps claims inside what the evidence supports. The bank is filled by a **story interview**: the agent picks a thin spot in your CV, checks your own records first (a work diary, ticket comments, git history), then asks one question at a time (what was it like before, what did you do, what changed, how would someone check). It writes the story, reads the honest-framing line back, and asks whether you'd say it in an interview. See [A first session](#a-first-session-step-by-step).
 
 See [`Jobs/cv-stories.md`](Jobs/cv-stories.md).
 
@@ -61,11 +61,35 @@ You need a repo (or folder) that your coding agent works in and that you are hap
 2. **Copy `scripts/`** to the root of your repo.
 3. **Copy `Jobs/`** to the root of your repo. This creates the folder.
 4. **Replace the fictional content,** starting with `Jobs/candidate.md`: your contact details, your pay floor and your current take-home. The skill reads that file on every lead. Then replace `cv-base.md` with your own CV, and clear out `_leads/`, `Fennel-and-Rowe/` and the rows in `tracker.md`.
-5. **Try it.** Paste a recruiter message into the agent and say "log this lead". It should check for a duplicate, write a file in `_leads/` and add a tracker row.
+5. **Start a session** and say "get started with the job search". The skill notices the files are still the fictional example and walks you through the rest (next section).
 
 If you'd rather use different folder names (`Jobs/` is a default), change the paths in `SKILL.md` and in `scripts/cv-to-pdf.sh` to match.
 
 You need Python 3 for the pay script, and Node for the PDF export (`npx` fetches `md-to-pdf` the first time).
+
+## A first session, step by step
+
+What happens when you say "get started with the job search". You do the talking, the agent does the filing.
+
+1. **Bring your current CV.** Paste it, or paste the text from your PDF. The agent writes it to `Jobs/cv-base.md` as you gave it, without polishing. This is your record; improving it comes later.
+2. **Give your details.** It asks where you'll work (remote, hybrid, a commute limit), your pay floor for each, and your current salary and pension split. It runs the pay script for your current pay and asks you to compare the result with a payslip, so you know how far to trust it.
+3. **Paste your LinkedIn profile** (optional). It saves a snapshot, writes the profile file, and points out anywhere the profile and CV disagree.
+4. **See the worklist.** The agent reads your CV and lists the thin spots: bullets that say what the job was but not what changed. These become `[EXPAND]` markers in `cv-base-extended.md`, most recent roles first.
+5. **Do the first story interview.** It takes the most recent role and goes one question at a time: before, what you did, what changed, whose idea, where it can be checked, what you don't know. One story is a good first session. Say "stop" whenever you like.
+6. **Clear the example.** Jordan's leads, the sample pursuit folder and the sample tracker rows are removed.
+
+## For each lead after that
+
+Each recruiter message or job you spot goes round the same loop. You can stop after any step.
+
+1. **Paste the message** and say "log this lead". It checks for a duplicate, writes a file in `_leads/` and adds a tracker row, even if you're going to decline.
+2. **Research the company** ("research this company"): what they ship, the stack, the open roles and how they differ.
+3. **Check the pay** as soon as a figure is known. The agent runs the script, or points you to a contractor calculator for day rates, and compares real take-home with your floor, not the headline number.
+4. **Decide.** The lead file ends with an honest fit paragraph. A below-floor lead is logged as closed, with a short reply if you want one.
+5. **Check the CV against the job.** The agent lists what the job description asks for and which story evidences each point. You see strong matches, thin ones and gaps.
+6. **Close the gaps that matter.** For a gap that's relevant to this job, it runs a short story interview before tailoring. If you have no evidence, the CV says so plainly or leaves the point out.
+7. **Tailor and send.** It builds `Jobs/<Company>/cv.md` from your base CV and the stories that fit, and exports a PDF named after you, refusing if any internal note is left in it. It records the date sent in the lead file and the tracker.
+8. **Graduate it** once it's a real pursuit: the lead gets its own folder, and the lead file becomes a stub that points to it.
 
 ## Things to change for yourself
 

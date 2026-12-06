@@ -1,6 +1,6 @@
 ---
 name: job-lead
-description: Handle any part of a job search kept as Markdown files in a repo: logging a recruiter lead (a LinkedIn message or forwarded email), researching a company, tailoring a CV from a story bank, checking pay against a floor, keeping LinkedIn in step with the CV, or graduating a lead into a full pursuit. Use when the user pastes or describes a recruiter message, says "new lead", "tailor my CV for X", "is this above my floor", "compensation check", or asks to log or track anything job-hunting related.
+description: Handle any part of a job search kept as Markdown files in a repo: logging a recruiter lead (a LinkedIn message or forwarded email), researching a company, tailoring a CV from a story bank, checking pay against a floor, keeping LinkedIn in step with the CV, or graduating a lead into a full pursuit. Use when the user pastes or describes a recruiter message, says "new lead", "tailor my CV for X", "is this above my floor", "compensation check", or asks to log or track anything job-hunting related. Also use for first-time setup ("get started", "import my CV") and for building up the CV ("extend my CV", "grill me", "what's missing from my CV").
 ---
 
 # Job Lead and CV Pipeline
@@ -33,6 +33,35 @@ scripts/
 
 - **Floor and baseline:** read `Jobs/candidate.md`. Flag anything below the floor before spending more effort on a lead. The user may still want it logged for the audit trail, so say so and carry on.
 - **Contact details** on any CV, cover letter or reply: check them against `Jobs/candidate.md` before generating output. Never trust a value copied from an older CV.
+
+---
+
+## Getting started (first session only)
+
+If `Jobs/candidate.md` still holds the fictional example (an `example.com` address, "Jordan Ellis"), this is a new user. Don't start on leads yet. Set up their files first, one step at a time:
+
+1. **Their current CV.** Ask for it pasted into chat, or the text of a PDF or Word copy. Write it to `Jobs/cv-base.md` in the same shape as the example: summary, skills, experience by role, independent projects. Keep every claim exactly as they gave it. Don't polish or add anything: the base CV is their record, and improving it comes later through the story bank.
+2. **Their details.** Ask for what `candidate.md` holds: contact line, where they will work (remote, hybrid, a commuting limit), a pay floor for each, and current salary with the pension split. Run `scripts/job-net-income-calc.py` for their current pay and ask them to compare the net figure with a payslip. Record the difference in `candidate.md`.
+3. **LinkedIn.** Ask them to paste the profile text. Save it as `Jobs/_linkedin/snapshot-YYYY-MM-DD.md`, then write `profile.md` with its status table. Note anything on the profile that disagrees with the CV, and ask which is right.
+4. **A worklist.** Read the base CV and mark where it is thin: bullets that say what the job was but not what changed. List them for the user, most recent roles first. Create `cv-base-extended.md` from the base CV, with an `[EXPAND: what's missing]` marker at each thin spot, and an empty `cv-stories.md`.
+5. **First interview.** Offer to start the story interview (section D) on the most recent role. One story is a good first session.
+6. **Clear the example.** Remove Jordan's leads, the `Fennel-and-Rowe` folder and the sample tracker rows once the user's own files are in place.
+
+After that, leads work as in section A.
+
+---
+
+## The usual sequence for a lead
+
+Each lead goes through the same loop. The sections below describe each step:
+
+1. **Intake** (A): paste the message, get a lead file and a tracker row.
+2. **Company research** (C), if it looks worth a look.
+3. **Pay check** (E), as soon as a figure is known.
+4. **Fit against the floor** (A.4): decide whether it's worth more effort.
+5. **Gap check and story interview** (D): compare the job description with the story bank, and fill the gaps that matter for this lead.
+6. **Tailor and export** (D): build the CV for this lead, send it, and record that in the lead file and tracker.
+7. **Graduate** (F) once it becomes a real pursuit.
 
 ---
 
@@ -78,10 +107,11 @@ Two CVs and one story bank. Pick deliberately:
 
 Steps:
 
-1. Create `Jobs/<Company>/cv.md` from `Jobs/_template/cv-version.md` (header and contact line), fill it from `cv-base.md`, then pick two or three stories per recent role from the bank that match the job description (a bank: security, correctness, delivery discipline; a pairing-heavy process: test-first work and review habits).
-2. Check contact details against `Jobs/candidate.md`.
-3. If tailoring shows a gap in the base CV itself (a stale role description, a missing recent project), fix the base CV too, not just the one-off copy.
-4. Export with `bash scripts/cv-to-pdf.sh Jobs/<Company>/cv.md`. Never run a Markdown-to-PDF tool on `cv.md` directly: it would include the internal lines.
+1. **Gap check against the lead.** Read the job description and list what it asks for (stack, domain, ways of working, seniority). For each, name the story in the bank that evidences it, or say there isn't one. Show the user the list: strong matches, thin matches, and gaps. For gaps that matter to this lead, offer a story interview (below) before tailoring. A gap with no evidence stays a gap: say it plainly in the CV or leave it out, never stretch a story to cover it.
+2. Create `Jobs/<Company>/cv.md` from `Jobs/_template/cv-version.md` (header and contact line), fill it from `cv-base.md`, then pick two or three stories per recent role from the bank that match the job description (a bank: security, correctness, delivery discipline; a pairing-heavy process: test-first work and review habits).
+3. Check contact details against `Jobs/candidate.md`.
+4. If tailoring shows a gap in the base CV itself (a stale role description, a missing recent project), fix the base CV too, not just the one-off copy.
+5. Export with `bash scripts/cv-to-pdf.sh Jobs/<Company>/cv.md`. Never run a Markdown-to-PDF tool on `cv.md` directly: it would include the internal lines.
 
 ### CV output (what a tailored CV folder holds)
 
@@ -93,15 +123,32 @@ Steps:
 - **Contact line:** the LinkedIn URL is a Markdown link, so it is clickable in the PDF. `Jobs/_template/cv-version.md` has the header to copy.
 - **Building against supporting:** "currently building" means what the candidate is building now. Work they only support or maintain is described as "supports". Check the latest notes for what is current before tailoring.
 
-### Growing the story bank (story extraction)
+### Story interview (growing the story bank)
 
-When a story is missing, or the candidate mentions an achievement in passing, add it to the bank:
+The candidate usually can't write good evidence from a blank page, so the agent interviews them, a bit like a patient grilling. Run it when the user asks ("extend my CV", "grill me", "what's missing"), at the end of first-time setup, or when the gap check on a lead finds a gap.
 
-- **Ask one question at a time,** in plain chat: the before state, what they did, the outcome, whose idea it was.
-- **Check the sources before asking them to remember:** a work diary or journal, ticket comments, git history (`git log --grep <ticket>`, `git tag --contains`), release notes, performance reviews, old CVs. Where a source is a shared or work system the candidate may not own, read it only as they allow.
-- **Write down where records and memory disagree.** Keep the honest framing to what the evidence shows.
+**1. Pick one item from the worklist.** Candidates, in order: an `[EXPAND]` marker in `cv-base-extended.md`; a recent role whose bullets say duties but no outcome; a gap the current lead asks about. Say which one you are taking. One story per round is plenty.
+
+**2. Look before asking.** Check the sources the user has: a work diary or journal, ticket comments, git history (`git log --grep <ticket>`, `git tag --contains`), release notes, performance reviews, old CVs. Read a shared or work system only as far as the user allows. Come to the question with what you found: "The October diary mentions a rewrite of the importer. Is that the one?" is easier to answer than "what did you do in 2022?"
+
+**3. Ask one question at a time,** in plain chat, and wait for the answer. In this order:
+- What was the situation before? What hurt, and who noticed?
+- What exactly did **you** do, as opposed to the team?
+- What changed afterwards? Push for a number, a date or a before-and-after. "Faster" is not an answer: how much faster, measured how?
+- Whose idea was it, and who else was involved?
+- Where could someone check this (a pull request, a diary entry, an email)?
+- What do you not know? (Whether it stuck, what the exact figure was.)
+
+If an answer is vague, ask for one concrete example, or put it under "still unknown". Never invent or round up a figure to make a story stronger.
+
+**4. Write the story** to `cv-stories.md` in the shape of the others: before, what was done, outcome, whose idea, evidence, **honest framing** and **still unknown**. Read the honest-framing line back and ask "would you be comfortable saying that in an interview?" Change it until the answer is yes.
+
+**5. Fold it in.** When a story is strong enough, put it under the right role in `cv-base-extended.md` and remove the matching `[EXPAND]` marker. Then offer the next item, or stop: the user decides how long a session runs.
+
+Rules that apply throughout:
+- **Write down where records and memory disagree,** and keep the honest framing to what the evidence shows.
 - **Never copy credentials** out of a diary or journal into the repo, even if the page happens to contain some.
-- Commit as each story lands. When a story is strong enough, fold it into the extended CV.
+- Commit as each story lands.
 
 ### LinkedIn profile (`Jobs/_linkedin/`)
 
