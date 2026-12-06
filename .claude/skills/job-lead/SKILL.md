@@ -11,6 +11,8 @@ Everything lives in the repo as Markdown. Gmail and LinkedIn are read-only *inpu
 
 ## Setup this skill expects
 
+Paths below are relative to the repo root. The folder names are defaults: if yours differ, change them throughout this file and in `scripts/cv-to-pdf.sh`.
+
 ```
 Jobs/
   candidate.md            contact details, pay floor, current take-home baseline (read first)
@@ -40,7 +42,7 @@ scripts/
 2. **Spam-signal check.** Several of these together mean platform marketing dressed up as a personal approach: generic personalisation, a first-name-only "recruiter", several loosely related roles bundled in one message, heavy platform branding or sign-up calls to action, a link to a platform listing rather than a direct recruiter. If they match, say so in the lead file's opening line instead of treating it as an equal-confidence lead.
 3. **Compensation check,** only if a rate or salary was stated (section E). If pay isn't disclosed yet, note that under "Next steps" rather than guessing.
 4. **Fit against the floor.** One honest paragraph: pay against the floor, stack and domain strengths from `cv-base.md`, and real gaps, not hedged. Keep the tone consistent with recent leads in the tracker.
-5. **Write the lead file** at `Jobs/_leads/<date>-<recruiter-or-company>-<gist>.md` from `templates/lead.md`.
+5. **Write the lead file** at `Jobs/_leads/<date>-<recruiter-or-company>-<gist>.md` from `Jobs/_template/lead.md`.
 6. **Add a tracker row,** whatever the outcome. Status starts at `Research`, or `Closed` straight away for an obvious decline or an audit-only case such as a below-floor rate.
 7. **Draft a reply only if asked,** or if the framing implies one (declining but keeping the door open; a clarifying question before sending a CV). Plenty of leads sit at "logged, not yet actioned" with no reply written.
 
@@ -56,7 +58,7 @@ There is no LinkedIn API in the loop, so leads arrive by being **pasted into cha
 
 ## C. Company research
 
-Output: `Jobs/<Company>/company-research.md` (from `templates/company-research.md`) and a tracker row.
+Output: `Jobs/<Company>/company-research.md` (from `Jobs/_template/company-research.md`) and a tracker row.
 
 1. **Get the role list.** Many careers pages sit on an applicant-tracking system with a public JSON feed: Ashby `https://api.ashbyhq.com/posting-api/job-board/<slug>?includeCompensation=true`, Greenhouse `https://boards-api.greenhouse.io/v1/boards/<slug>/jobs`, Lever `https://api.lever.co/v0/postings/<slug>`. Otherwise read the careers page.
 2. **Read the role pages in parallel.** For each: responsibilities, required against nice-to-have, seniority signals, distinctive wording.
@@ -76,7 +78,7 @@ Two CVs and one story bank. Pick deliberately:
 
 Steps:
 
-1. Create `Jobs/<Company>/cv.md` from `templates/cv-version.md` (header and contact line), fill it from `cv-base.md`, then pick two or three stories per recent role from the bank that match the job description (a bank: security, correctness, delivery discipline; a pairing-heavy process: test-first work and review habits).
+1. Create `Jobs/<Company>/cv.md` from `Jobs/_template/cv-version.md` (header and contact line), fill it from `cv-base.md`, then pick two or three stories per recent role from the bank that match the job description (a bank: security, correctness, delivery discipline; a pairing-heavy process: test-first work and review habits).
 2. Check contact details against `Jobs/candidate.md`.
 3. If tailoring shows a gap in the base CV itself (a stale role description, a missing recent project), fix the base CV too, not just the one-off copy.
 4. Export with `bash scripts/cv-to-pdf.sh Jobs/<Company>/cv.md`. Never run a Markdown-to-PDF tool on `cv.md` directly: it would include the internal lines.
@@ -88,7 +90,7 @@ Steps:
 - When a CV is sent, add the date to the lead file and the tracker row ("CV v2 sent 2026-03-04"). If a later version goes out, say which version went to whom.
 - No `[EXPAND]` markers, unverified figures or "still unknown" claims in a sent CV. Every bullet traces to a story in the bank or to `cv-base.md`.
 - Length: a tailored CV stays about two pages. The extended CV is only for people who ask for depth.
-- **Contact line:** the LinkedIn URL is a Markdown link, so it is clickable in the PDF. `templates/cv-version.md` has the header to copy.
+- **Contact line:** the LinkedIn URL is a Markdown link, so it is clickable in the PDF. `Jobs/_template/cv-version.md` has the header to copy.
 - **Building against supporting:** "currently building" means what the candidate is building now. Work they only support or maintain is described as "supports". Check the latest notes for what is current before tailoring.
 
 ### Growing the story bank (story extraction)
@@ -119,7 +121,7 @@ Run as soon as a lead states a rate or salary, before writing the fit-against-fl
 - **Commute cost,** if the role is outside your town or needs a car: factor it in separately. Neither tool models it.
 - Compare the result with the floor, and put the actual figure in the lead file and the tracker, not the headline rate.
 
-Full checklist: `templates/checklist.md`.
+Full checklist: `Jobs/_template/checklist.md`.
 
 ---
 
